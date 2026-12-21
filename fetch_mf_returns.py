@@ -130,9 +130,6 @@ def fetch_scheme_metrics(
     r_6m = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=182)))
     r_1y = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=365)))
 
-    if r_1y is None:
-        return None
-
     return {
         "scheme_code": scheme_code,
         "scheme_name": scheme_name,
@@ -161,7 +158,7 @@ def main() -> None:
 
     print("Fetching benchmark (UTI Nifty 50 Index Direct Growth)...")
     bench = fetch_scheme_metrics(session, BENCHMARK_SCHEME_CODE, "UTI Nifty 50 Index Direct Growth", today)
-    bench_1y = bench["return_1y"] if bench else 0.0
+    bench_1y = bench["return_1y"] if bench and bench["return_1y"] is not None else 0.0
     bench_6m = bench["return_6m"] if bench and bench["return_6m"] is not None else 0.0
     print(f"Benchmark 1Y: {bench_1y}% | 6M: {bench_6m}%")
 
@@ -183,7 +180,11 @@ def main() -> None:
         for future in as_completed(futures):
             row = future.result()
             if row:
-                row["alpha_1y_vs_nifty50"] = round(row["return_1y"] - bench_1y, 2)
+                row["alpha_1y_vs_nifty50"] = (
+                    round(row["return_1y"] - bench_1y, 2)
+                    if row["return_1y"] is not None
+                    else None
+                )
                 row["alpha_6m_vs_nifty50"] = (
                     round(row["return_6m"] - bench_6m, 2)
                     if row["return_6m"] is not None
@@ -191,13 +192,18 @@ def main() -> None:
                 )
                 results.append(row)
 
-    positive_results = [r for r in results if r["return_1y"] > 0]
-    positive_results.sort(
-        key=lambda r: (r["return_1y"], r["return_6m"] if r["return_6m"] is not None else -999),
+    # Keep ALL active Direct Growth funds (positive, negative, and newer funds without 1Y data)
+    results.sort(
+        key=lambda r: (
+            r["return_1y"] if r["return_1y"] is not None else -9999,
+            r["return_6m"] if r["return_6m"] is not None else -9999,
+            r["return_3m"] if r["return_3m"] is not None else -9999,
+            r["return_1m"] if r["return_1m"] is not None else -9999,
+        ),
         reverse=True,
     )
 
-    top_20 = positive_results[:20]
+    top_20 = results[:20]
 
     fieldnames = [
         "scheme_code", "scheme_name", "fund_house", "is_core_amc", "category",
@@ -205,7 +211,7 @@ def main() -> None:
         "return_1y", "alpha_6m_vs_nifty50", "alpha_1y_vs_nifty50",
     ]
 
-    write_csv("latest_mf_returns.csv", positive_results, fieldnames)
+    write_csv("latest_mf_returns.csv", results, fieldnames)
     write_csv("top_20_mf_returns.csv", top_20, fieldnames)
 
     with open("data.json", "w", encoding="utf-8") as f:
@@ -214,7 +220,7 @@ def main() -> None:
                 "updated_at": today.strftime("%Y-%m-%d %H:%M UTC"),
                 "benchmark_1y": bench_1y,
                 "benchmark_6m": bench_6m,
-                "funds": positive_results,
+                "funds": results,
             },
             f,
         )
@@ -222,18 +228,20 @@ def main() -> None:
     lines = [
         f"## Top 20 Direct Growth Mutual Funds (Updated {today.strftime('%Y-%m-%d')})",
         f"*Benchmark — Nifty 50 Index Direct Growth: **1Y: {bench_1y}% | 6M: {bench_6m}%***",
-        f"*Total positive-1Y funds scanned: **{len(positive_results)}***",
+        f"*Total active Direct Growth funds scanned: **{len(results)}***",
         "",
         "| # | Scheme | Category | 1M % | 3M % | 6M % | 1Y % | 1Y vs Nifty |",
         "| :- | :- | :- | -: | -: | -: | -: | -: |",
     ]
     for i, r in enumerate(top_20, start=1):
+        r1m = r["return_1m"] if r["return_1m"] is not None else "-"
+        r3m = r["return_3m"] if r["return_3m"] is not None else "-"
+        r6m = r["return_6m"] if r["return_6m"] is not None else "-"
+        r1y = f"**{r['return_1y']}**" if r["return_1y"] is not None else "-"
+        alpha = f"{r['alpha_1y_vs_nifty50']:+.2f}" if r["alpha_1y_vs_nifty50"] is not None else "-"
         lines.append(
             f"| {i} | {r['scheme_name']} | {r['category']} | "
-            f"{r['return_1m'] if r['return_1m'] is not None else '-'} | "
-            f"{r['return_3m'] if r['return_3m'] is not None else '-'} | "
-            f"{r['return_6m'] if r['return_6m'] is not None else '-'} | "
-            f"**{r['return_1y']}** | {r['alpha_1y_vs_nifty50']:+.2f} |"
+            f"{r1m} | {r3m} | {r6m} | {r1y} | {alpha} |"
         )
 
     summary_md = "\n".join(lines)
