@@ -1,4 +1,5 @@
 import csv
+import json
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
@@ -13,7 +14,7 @@ MAX_WORKERS = 12
 REQUEST_TIMEOUT = 15
 STALE_DAYS_LIMIT = 10  # Skip merged/wound-up funds with stale NAVs
 
-# Benchmark: UTI Nifty 50 Index Fund - Direct Plan - Growth (fallback search if code changes)
+# Benchmark: UTI Nifty 50 Index Fund - Direct Plan - Growth
 BENCHMARK_SCHEME_CODE = 120716
 
 # Keyword filters for keeping Direct Growth funds and dropping non-equity/payout noise
@@ -26,7 +27,7 @@ EXCLUDE_KEYWORDS = (
     "arbitrage", "debt", "income plan", "g-sec", "sdl", "t-bill",
 )
 
-# Optional: tag core AMCs so you can easily filter them later in Excel/Claude
+# Tag core AMCs so you can toggle them in the web screener or filter in Excel/Claude
 CORE_AMCS = ("hdfc", "motilal", "franklin", "helios")
 
 
@@ -38,7 +39,11 @@ def create_session() -> requests.Session:
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=("GET",),
     )
-    adapter = HTTPAdapter(max_retries=retries, pool_connections=MAX_WORKERS, pool_maxsize=MAX_WORKERS)
+    adapter = HTTPAdapter(
+        max_retries=retries,
+        pool_connections=MAX_WORKERS,
+        pool_maxsize=MAX_WORKERS,
+    )
     session.mount("https://", adapter)
     return session
 
@@ -51,8 +56,11 @@ def is_target_scheme(name: str) -> bool:
 
 
 def extract_amc(name: str) -> str:
-    # Usually the first 1-3 words before "Mutual Fund" or scheme keyword
-    match = re.match(r"^([A-Za-z0-9&.\-\s]+?)\s+(?:Mutual|Equity|Flexi|Mid|Small|Large|Multi|Focused|Index|Nifty|BSE|Sensex|Contra|Value|ELSS|Tax|Balanced|Aggressive|Dynamic|Sector|Thematic|Opportunities|Growth|Quant|Active|Bluechip|Emerging|Digital|Infra|Pharma|Healthcare|PSU|Defence|Defense|Momentum|Alpha)", name, re.IGNORECASE)
+    match = re.match(
+        r"^([A-Za-z0-9&.\-\s]+?)\s+(?:Mutual|Equity|Flexi|Mid|Small|Large|Multi|Focused|Index|Nifty|BSE|Sensex|Contra|Value|ELSS|Tax|Balanced|Aggressive|Dynamic|Sector|Thematic|Opportunities|Growth|Quant|Active|Bluechip|Emerging|Digital|Infra|Pharma|Healthcare|PSU|Defence|Defense|Momentum|Alpha)",
+        name,
+        re.IGNORECASE,
+    )
     if match:
         return match.group(1).strip()
     return " ".join(name.split()[:2])
@@ -68,7 +76,6 @@ def parse_nav_data(raw_data: List[Dict]) -> List[Tuple[datetime, float]]:
                 parsed.append((dt, nav))
         except (KeyError, ValueError):
             continue
-    # api.mfapi.in returns newest first; ensure sorted descending
     parsed.sort(key=lambda x: x[0], reverse=True)
     return parsed
 
@@ -76,7 +83,6 @@ def parse_nav_data(raw_data: List[Dict]) -> List[Tuple[datetime, float]]:
 def nav_on_or_before(history: List[Tuple[datetime, float]], target_date: datetime) -> Optional[float]:
     for dt, nav in history:
         if dt <= target_date:
-            # Avoid matching wildly stale data (>15 days before target)
             if (target_date - dt).days <= 15:
                 return nav
             return None
@@ -107,7 +113,6 @@ def fetch_scheme_metrics(
     category = meta.get("scheme_category", "Unknown")
     fund_house = meta.get("fund_house") or extract_amc(scheme_name)
 
-    # Extra safeguard using official category metadata
     cat_low = category.lower()
     if any(bad in cat_low for bad in ("debt", "liquid", "overnight", "money market", "gilt", "arbitrage", "fmp")):
         return None
@@ -125,7 +130,6 @@ def fetch_scheme_metrics(
     r_6m = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=182)))
     r_1y = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=365)))
 
-    # Require at least 1Y return so ranking is apples-to-apples
     if r_1y is None:
         return None
 
@@ -187,7 +191,6 @@ def main() -> None:
                 )
                 results.append(row)
 
-    # Keep positive 1Y returns and sort descending by 1Y return (tie-break on 6M)
     positive_results = [r for r in results if r["return_1y"] > 0]
     positive_results.sort(
         key=lambda r: (r["return_1y"], r["return_6m"] if r["return_6m"] is not None else -999),
@@ -205,7 +208,17 @@ def main() -> None:
     write_csv("latest_mf_returns.csv", positive_results, fieldnames)
     write_csv("top_20_mf_returns.csv", top_20, fieldnames)
 
-    # Build clean Markdown table for stdout / GitHub Actions summary
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "updated_at": today.strftime("%Y-%m-%d %H:%M UTC"),
+                "benchmark_1y": bench_1y,
+                "benchmark_6m": bench_6m,
+                "funds": positive_results,
+            },
+            f,
+        )
+
     lines = [
         f"## Top 20 Direct Growth Mutual Funds (Updated {today.strftime('%Y-%m-%d')})",
         f"*Benchmark — Nifty 50 Index Direct Growth: **1Y: {bench_1y}% | 6M: {bench_6m}%***",
