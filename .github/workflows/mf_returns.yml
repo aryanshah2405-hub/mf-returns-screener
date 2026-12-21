@@ -1,0 +1,39 @@
+name: Mutual Fund Returns Screener
+
+on:
+  schedule:
+    # 18:00 UTC = 11:30 PM IST, Mon-Fri (after daily AMFI NAV update)
+    - cron: "0 18 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screen-mf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run MF returns screener
+        run: python fetch_mf_returns.py
+
+      - name: Write Top 20 to GitHub Job Summary
+        run: cat TOP_20.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit updated CSV & Markdown files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest_mf_returns.csv top_20_mf_returns.csv TOP_20.md
+          git diff --cached --quiet || git commit -m "Update MF returns ($(date -u +%Y-%m-%d))"
+          git push
