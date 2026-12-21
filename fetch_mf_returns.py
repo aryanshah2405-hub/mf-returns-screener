@@ -1,6 +1,7 @@
 import csv
 import json
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Tuple
@@ -10,8 +11,9 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 BASE_URL = "https://api.mfapi.in/mf"
-MAX_WORKERS = 12
-REQUEST_TIMEOUT = 15
+MAX_WORKERS = 6
+RETRY_WORKERS = 3
+REQUEST_TIMEOUT = 20
 STALE_DAYS_LIMIT = 10  # Skip merged/wound-up funds with stale NAVs
 
 # Benchmark: UTI Nifty 50 Index Fund - Direct Plan - Growth
@@ -34,8 +36,8 @@ CORE_AMCS = ("hdfc", "motilal", "franklin", "helios")
 def create_session() -> requests.Session:
     session = requests.Session()
     retries = Retry(
-        total=3,
-        backoff_factor=0.5,
+        total=4,
+        backoff_factor=1.5,
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=("GET",),
     )
@@ -100,14 +102,15 @@ def fetch_scheme_metrics(
     scheme_code: int,
     scheme_name: str,
     today: datetime,
-) -> Optional[Dict]:
+) -> Tuple[str, Optional[Dict]]:
+    """Returns (status, data) where status is 'ok', 'skip', or 'error'."""
     try:
         resp = session.get(f"{BASE_URL}/{scheme_code}", timeout=REQUEST_TIMEOUT)
         if resp.status_code != 200:
-            return None
+            return "error", None
         payload = resp.json()
     except Exception:
-        return None
+        return "error", None
 
     meta = payload.get("meta", {})
     category = meta.get("scheme_category", "Unknown")
@@ -115,22 +118,22 @@ def fetch_scheme_metrics(
 
     cat_low = category.lower()
     if any(bad in cat_low for bad in ("debt", "liquid", "overnight", "money market", "gilt", "arbitrage", "fmp")):
-        return None
+        return "skip", None
 
     history = parse_nav_data(payload.get("data", []))
     if not history:
-        return None
+        return "skip", None
 
     latest_dt, latest_nav = history[0]
     if (today - latest_dt).days > STALE_DAYS_LIMIT:
-        return None
+        return "skip", None
 
     r_1m = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=30)))
     r_3m = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=91)))
     r_6m = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=182)))
     r_1y = calc_return(latest_nav, nav_on_or_before(history, latest_dt - timedelta(days=365)))
 
-    return {
+    return "ok", {
         "scheme_code": scheme_code,
         "scheme_name": scheme_name,
         "fund_house": fund_house,
@@ -152,12 +155,40 @@ def write_csv(path: str, rows: List[Dict], fieldnames: List[str]) -> None:
         writer.writerows(rows)
 
 
+def run_batch(
+    session: requests.Session,
+    schemes: List[Tuple[int, str]],
+    today: datetime,
+    workers: int,
+) -> Tuple[List[Dict], List[Tuple[int, str]], int]:
+    ok_rows: List[Dict] = []
+    failed: List[Tuple[int, str]] = []
+    skipped = 0
+
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        future_map = {
+            executor.submit(fetch_scheme_metrics, session, code, name, today): (code, name)
+            for code, name in schemes
+        }
+        for future in as_completed(future_map):
+            scheme = future_map[future]
+            status, row = future.result()
+            if status == "ok" and row is not None:
+                ok_rows.append(row)
+            elif status == "error":
+                failed.append(scheme)
+            else:
+                skipped += 1
+
+    return ok_rows, failed, skipped
+
+
 def main() -> None:
     session = create_session()
     today = datetime.now()
 
     print("Fetching benchmark (UTI Nifty 50 Index Direct Growth)...")
-    bench = fetch_scheme_metrics(session, BENCHMARK_SCHEME_CODE, "UTI Nifty 50 Index Direct Growth", today)
+    _, bench = fetch_scheme_metrics(session, BENCHMARK_SCHEME_CODE, "UTI Nifty 50 Index Direct Growth", today)
     bench_1y = bench["return_1y"] if bench and bench["return_1y"] is not None else 0.0
     bench_6m = bench["return_6m"] if bench and bench["return_6m"] is not None else 0.0
     print(f"Benchmark 1Y: {bench_1y}% | 6M: {bench_6m}%")
@@ -169,28 +200,31 @@ def main() -> None:
         for s in all_schemes
         if is_target_scheme(s.get("schemeName", ""))
     ]
-    print(f"Found {len(targets)} candidate Direct Growth schemes. Fetching NAV histories...")
+    print(f"Found {len(targets)} candidate Direct Growth schemes. Starting pass 1...")
 
-    results: List[Dict] = []
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {
-            executor.submit(fetch_scheme_metrics, session, code, name, today): code
-            for code, name in targets
-        }
-        for future in as_completed(futures):
-            row = future.result()
-            if row:
-                row["alpha_1y_vs_nifty50"] = (
-                    round(row["return_1y"] - bench_1y, 2)
-                    if row["return_1y"] is not None
-                    else None
-                )
-                row["alpha_6m_vs_nifty50"] = (
-                    round(row["return_6m"] - bench_6m, 2)
-                    if row["return_6m"] is not None
-                    else None
-                )
-                results.append(row)
+    results, failed, skipped = run_batch(session, targets, today, MAX_WORKERS)
+    print(f"Pass 1 done -> ok: {len(results)} | skipped: {skipped} | failed: {len(failed)}")
+
+    if failed:
+        print(f"Cooling down 5s, then retrying {len(failed)} failed schemes...")
+        time.sleep(5)
+        retry_ok, still_failed, retry_skipped = run_batch(session, failed, today, RETRY_WORKERS)
+        results.extend(retry_ok)
+        skipped += retry_skipped
+        failed = still_failed
+        print(f"Retry pass done -> recovered: {len(retry_ok)} | still failed: {len(failed)}")
+
+    for row in results:
+        row["alpha_1y_vs_nifty50"] = (
+            round(row["return_1y"] - bench_1y, 2)
+            if row["return_1y"] is not None
+            else None
+        )
+        row["alpha_6m_vs_nifty50"] = (
+            round(row["return_6m"] - bench_6m, 2)
+            if row["return_6m"] is not None
+            else None
+        )
 
     # Keep ALL active Direct Growth funds (positive, negative, and newer funds without 1Y data)
     results.sort(
@@ -228,7 +262,7 @@ def main() -> None:
     lines = [
         f"## Top 20 Direct Growth Mutual Funds (Updated {today.strftime('%Y-%m-%d')})",
         f"*Benchmark — Nifty 50 Index Direct Growth: **1Y: {bench_1y}% | 6M: {bench_6m}%***",
-        f"*Total active Direct Growth funds scanned: **{len(results)}***",
+        f"*Active funds saved: **{len(results)}** | Skipped (stale/non-equity): **{skipped}** | Failed after retry: **{len(failed)}***",
         "",
         "| # | Scheme | Category | 1M % | 3M % | 6M % | 1Y % | 1Y vs Nifty |",
         "| :- | :- | :- | -: | -: | -: | -: | -: |",
