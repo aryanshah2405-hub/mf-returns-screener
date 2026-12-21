@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Growth MF Screener</title>
+  <style>
+    :root { --bg: #0f1115; --card: #171a21; --border: #262b36; --text: #e8ecf1; --muted: #8b95a5; --pos: #22c55e; --neg: #ef4444; --accent: #3b82f6; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+    input, select, button { background: #0f1115; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
+    input { flex: 1; min-width: 200px; }
+    button { cursor: pointer; }
+    button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { position: sticky; top: 0; background: #1d212a; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: var(--text); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--pos); font-weight: 600; }
+    .neg { color: var(--neg); }
+    .cat { color: var(--muted); font-size: 0.8rem; }
+    tr:hover td { background: #1d222c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Direct Growth MF Screener</h1>
+      <div class="meta" id="meta">Loading latest NAV data...</div>
+    </header>
+
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search fund, AMC, or category (e.g., HDFC, Motilal, Small Cap)..." />
+      <select id="category"><option value="">All Categories</option></select>
+      <button id="btnTop20" class="active">Top 20</button>
+      <button id="btnAll">All Funds</button>
+      <button id="btnCore">Core AMCs Only</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th data-sort="scheme_name">Scheme</th>
+            <th data-sort="category">Category</th>
+            <th class="num" data-sort="return_1m">1M %</th>
+            <th class="num" data-sort="return_3m">3M %</th>
+            <th class="num" data-sort="return_6m">6M %</th>
+            <th class="num" data-sort="return_1y">1Y % ▼</th>
+            <th class="num" data-sort="alpha_1y_vs_nifty50">1Y vs Nifty</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allFunds = [];
+    let viewMode = "top20"; // top20 | all
+    let coreOnly = false;
+    let sortKey = "return_1y";
+    let sortDir = -1;
+
+    const fmt = v => (v === null || v === undefined ? "-" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
+    const cls = v => (v === null || v === undefined ? "" : v >= 0 ? "pos" : "neg");
+
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      const cat = document.getElementById("category").value;
+
+      let list = allFunds.filter(f => {
+        if (coreOnly && !f.is_core_amc) return false;
+        if (cat && f.category !== cat) return false;
+        if (q && !(f.scheme_name + " " + f.fund_house + " " + f.category).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        const av = a[sortKey] ?? -9999;
+        const bv = b[sortKey] ?? -9999;
+        if (typeof av === "string") return av.localeCompare(bv) * sortDir;
+        return (av - bv) * sortDir;
+      });
+
+      if (viewMode === "top20") list = list.slice(0, 20);
+
+      document.getElementById("rows").innerHTML = list.map((f, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${f.scheme_name}</td>
+          <td class="cat">${f.category}</td>
+          <td class="num ${cls(f.return_1m)}">${fmt(f.return_1m)}</td>
+          <td class="num ${cls(f.return_3m)}">${fmt(f.return_3m)}</td>
+          <td class="num ${cls(f.return_6m)}">${fmt(f.return_6m)}</td>
+          <td class="num ${cls(f.return_1y)}">${fmt(f.return_1y)}</td>
+          <td class="num ${cls(f.alpha_1y_vs_nifty50)}">${fmt(f.alpha_1y_vs_nifty50)}</td>
+        </tr>
+      `).join("");
+    }
+
+    fetch("data.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(d => {
+        allFunds = d.funds || [];
+        document.getElementById("meta").textContent =
+          `Updated: ${d.updated_at} | Nifty 50 1Y: ${d.benchmark_1y}% | 6M: ${d.benchmark_6m}% | ${allFunds.length} funds`;
+        const cats = [...new Set(allFunds.map(f => f.category))].sort();
+        const sel = document.getElementById("category");
+        cats.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c; opt.textContent = c; sel.appendChild(opt);
+        });
+        render();
+      })
+      .catch(() => {
+        document.getElementById("meta").textContent = "Run the GitHub Action once to generate data.json.";
+      });
+
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("category").addEventListener("change", render);
+    document.getElementById("btnTop20").onclick = e => {
+      viewMode = "top20";
+      e.target.classList.add("active");
+      document.getElementById("btnAll").classList.remove("active");
+      render();
+    };
+    document.getElementById("btnAll").onclick = e => {
+      viewMode = "all";
+      e.target.classList.add("active");
+      document.getElementById("btnTop20").classList.remove("active");
+      render();
+    };
+    document.getElementById("btnCore").onclick = e => {
+      coreOnly = !coreOnly;
+      e.target.classList.toggle("active", coreOnly);
+      render();
+    };
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.onclick = () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir *= -1;
+        else { sortKey = key; sortDir = typeof allFunds[0]?.[key] === "string" ? 1 : -1; }
+        render();
+      };
+    });
+  </script>
+</body>
+</html>
