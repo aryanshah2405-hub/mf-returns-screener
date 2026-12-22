@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rajiv's Screener</title>
+  <title>Mutual Fund Screener</title>
   <style>
     :root { --bg: #0f1115; --card: #171a21; --border: #262b36; --text: #e8ecf1; --muted: #8b95a5; --pos: #22c55e; --neg: #ef4444; --accent: #3b82f6; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1280px; margin: 0 auto; }
+    .wrap { max-width: 1380px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
     h1 { margin: 0; font-size: 1.4rem; }
     .meta { color: var(--muted); font-size: 0.9rem; }
@@ -32,12 +32,12 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>Rajiv's Screener</h1>
+      <h1>Mutual Fund Screener</h1>
       <div class="meta" id="meta">Loading latest NAV data...</div>
     </header>
 
     <div class="controls">
-      <input type="text" id="search" placeholder="Search fund, AMC, or category (e.g., HDFC, Motilal, Small Cap)..." />
+      <input type="text" id="search" placeholder="Search fund, AMC, or category (e.g., HDFC, Motilal, Banking & PSU)..." />
       <select id="category"><option value="">All Categories</option></select>
       <button id="btnTop20" class="active">Top 20</button>
       <button id="btnAll">All Funds</button>
@@ -49,13 +49,15 @@
         <thead>
           <tr>
             <th>#</th>
-            <th data-sort="scheme_name">Scheme</th>
-            <th data-sort="category">Category</th>
-            <th class="num" data-sort="return_1m">1M %</th>
-            <th class="num" data-sort="return_3m">3M %</th>
-            <th class="num" data-sort="return_6m">6M %</th>
-            <th class="num" data-sort="return_1y">1Y % ▼</th>
-            <th class="num" data-sort="alpha_1y_vs_nifty50">1Y vs Nifty</th>
+            <th data-sort="scheme_name" data-label="Scheme">Scheme</th>
+            <th data-sort="category" data-label="Category">Category</th>
+            <th class="num" data-sort="return_1m" data-label="1M %">1M %</th>
+            <th class="num" data-sort="return_3m" data-label="3M %">3M %</th>
+            <th class="num" data-sort="return_6m" data-label="6M %">6M %</th>
+            <th class="num" data-sort="return_1y" data-label="1Y %">1Y % ▼</th>
+            <th class="num" data-sort="return_3y" data-label="3Y CAGR %">3Y CAGR %</th>
+            <th class="num" data-sort="alpha_1y_vs_nifty50" data-label="1Y vs Nifty">1Y vs Nifty</th>
+            <th class="num" data-sort="alpha_3y_vs_nifty50" data-label="3Y vs Nifty">3Y vs Nifty</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -72,6 +74,17 @@
 
     const fmt = v => (v === null || v === undefined ? "-" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
     const cls = v => (v === null || v === undefined ? "" : v >= 0 ? "pos" : "neg");
+
+    function updateSortHeaders() {
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        const label = th.dataset.label;
+        if (th.dataset.sort === sortKey) {
+          th.textContent = `${label} ${sortDir === -1 ? "▼" : "▲"}`;
+        } else {
+          th.textContent = label;
+        }
+      });
+    }
 
     function render() {
       const q = document.getElementById("search").value.toLowerCase().trim();
@@ -102,7 +115,9 @@
           <td class="num ${cls(f.return_3m)}">${fmt(f.return_3m)}</td>
           <td class="num ${cls(f.return_6m)}">${fmt(f.return_6m)}</td>
           <td class="num ${cls(f.return_1y)}">${fmt(f.return_1y)}</td>
+          <td class="num ${cls(f.return_3y)}">${fmt(f.return_3y)}</td>
           <td class="num ${cls(f.alpha_1y_vs_nifty50)}">${fmt(f.alpha_1y_vs_nifty50)}</td>
+          <td class="num ${cls(f.alpha_3y_vs_nifty50)}">${fmt(f.alpha_3y_vs_nifty50)}</td>
         </tr>
       `).join("");
     }
@@ -111,14 +126,16 @@
       .then(r => r.json())
       .then(d => {
         allFunds = d.funds || [];
+        const b3y = d.benchmark_3y !== undefined && d.benchmark_3y !== null ? ` | 3Y CAGR: ${d.benchmark_3y}%` : "";
         document.getElementById("meta").textContent =
-          `Updated: ${d.updated_at} | Nifty 50 1Y: ${d.benchmark_1y}% | 6M: ${d.benchmark_6m}% | ${allFunds.length} funds`;
+          `Updated: ${d.updated_at} | Nifty 50 1Y: ${d.benchmark_1y}% | 6M: ${d.benchmark_6m}%${b3y} | ${allFunds.length} funds`;
         const cats = [...new Set(allFunds.map(f => f.category))].sort();
         const sel = document.getElementById("category");
         cats.forEach(c => {
           const opt = document.createElement("option");
           opt.value = c; opt.textContent = c; sel.appendChild(opt);
         });
+        updateSortHeaders();
         render();
       })
       .catch(() => {
@@ -149,6 +166,7 @@
         const key = th.dataset.sort;
         if (sortKey === key) sortDir *= -1;
         else { sortKey = key; sortDir = typeof allFunds[0]?.[key] === "string" ? 1 : -1; }
+        updateSortHeaders();
         render();
       };
     });
