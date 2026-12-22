@@ -1,21 +1,21 @@
-scheme_code,scheme_name,fund_house,is_core_amc,category,latest_date,latest_nav,return_1m,return_3m,return_6m,return_1y,alpha_6m_vs_nifty50,alpha_1y_vs_nifty50
-152214,Kotak Healthcare Fund - Direct Plan - Growth Option,Kotak Mahindra Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,20.272,8.2,11.98,24.6,47.11,18.17,47.86
-148928,Mirae Asset NYSE FANG + ETF Fund of Fund - Direct Plan - Growth,Mirae Asset Mutual Fund,False,Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic),2026-12-21,51.083,9.51,-1.13,23.0,45.4,16.57,46.15
-152082,HDFC Pharma and Healthcare Fund - Direct Plan - Growth Option,HDFC Mutual Fund,True,Equity Scheme - Sectoral/ Thematic,2026-12-21,25.599,8.13,11.83,23.94,44.65,17.51,45.4
-151750,HDFC Defence Fund - Direct Plan - Growth Option,HDFC Mutual Fund,True,Equity Schemes - Thematic Fund,2026-12-21,33.349,10.78,7.22,7.89,42.96,1.46,43.71
-119783,SBI HEALTHCARE OPPORTUNITIES FUND - Direct Plan - Growth,SBI Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,689.8861,9.2,12.9,24.2,41.74,17.77,42.49
-153039,PGIM India Healthcare Fund - Direct Plan - Direct Growth,PGIM India Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,14.14,8.19,11.96,23.28,40.98,16.85,41.73
-152349,WhiteOak Capital Pharma and Healthcare Fund - Direct Plan - Growth Option,WhiteOak Capital Mutual Fund,False,Equity Schemes - Sectoral Fund,2026-12-21,19.929,8.0,11.3,23.19,39.41,16.76,40.16
-143783,Mirae Asset Healthcare Fund - Direct Plan - Growth,Mirae Asset Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,59.662,6.97,12.74,23.54,38.92,17.11,39.67
-153157,Bajaj Finserv Healthcare Fund - Direct Plan - Growth,Bajaj Finserv Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,13.559,7.96,10.03,24.08,37.7,17.65,38.45
-150930,ICICI Prudential Nifty Pharma Index Fund - Direct Plan - Growth,ICICI Prudential Mutual Fund,False,Other Scheme - Index Funds,2026-12-21,24.1548,9.94,15.44,26.13,37.37,19.7,38.12
-152939,TRUSTMF SMALL CAP FUND - Direct Plan - Growth,Trust Mutual Fund,False,Equity Scheme - Small Cap Fund,2026-12-21,14.58,5.58,3.85,12.07,35.38,5.64,36.13
-149329,Nippon India Taiwan Equity Fund - Direct Plan - Growth Option,Nippon India Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,24.3931,13.38,-36.11,-40.01,35.29,-46.44,36.04
-152564,Tata Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth Option,Tata Mutual Fund,False,Other Scheme - Index Funds,2026-12-21,17.2801,8.4,10.83,20.66,34.57,14.23,35.32
-153023,Motilal Oswal Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth,Motilal Oswal Mutual Fund,True,Other Scheme - Index Funds,2026-12-21,14.2021,8.38,10.76,20.54,34.29,14.11,35.04
-153138,Motilal Oswal Nifty Capital Market Index Fund - Direct Plan - Growth,Motilal Oswal Mutual Fund,True,Other Scheme - Index Funds,2026-12-21,14.7669,7.26,18.09,11.39,34.04,4.96,34.79
-152951,Tata Nifty Capital Markets Index Fund - Direct Plan - Growth Option,Tata Mutual Fund,False,Other Scheme - Index Funds,2026-12-21,16.9144,7.28,18.23,11.47,33.95,5.04,34.7
-153908,Groww Nifty Capital Markets ETF FOF - Direct Plan - Growth,Groww Mutual Fund,False,Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic),2026-12-21,13.2494,7.9,17.5,11.44,33.46,5.01,34.21
-142388,Edelweiss Recently Listed IPO Fund - Direct Plan - Growth,Edelweiss Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,38.7152,6.19,7.51,15.26,33.45,8.83,34.2
-152024,LIC MF Healthcare Fund - Direct Plan - Growth,LIC Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,42.3226,7.97,10.91,22.7,32.32,16.27,33.07
-152798,Aditya Birla Sun Life Nifty India Defence Index Fund - Direct Plan - GROWTH,Aditya Birla Sun Life Mutual Fund,False,Index Funds - Equity Funds,2026-12-21,14.2331,10.99,5.57,2.29,32.3,-4.14,33.05
+scheme_code,scheme_name,fund_house,is_core_amc,category,latest_date,latest_nav,return_1m,return_3m,return_6m,return_1y,return_3y,alpha_6m_vs_nifty50,alpha_1y_vs_nifty50,alpha_3y_vs_nifty50
+152214,Kotak Healthcare Fund - Direct Plan - Growth Option,Kotak Mahindra Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,20.272,8.2,11.98,24.6,47.11,26.28,18.17,47.86,19.11
+148928,Mirae Asset NYSE FANG + ETF Fund of Fund - Direct Plan - Growth,Mirae Asset Mutual Fund,False,Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic),2026-12-21,51.083,9.51,-1.13,23.0,45.4,49.07,16.57,46.15,41.9
+152082,HDFC Pharma and Healthcare Fund - Direct Plan - Growth Option,HDFC Mutual Fund,True,Equity Scheme - Sectoral/ Thematic,2026-12-21,25.599,8.13,11.83,23.94,44.65,32.0,17.51,45.4,24.83
+151750,HDFC Defence Fund - Direct Plan - Growth Option,HDFC Mutual Fund,True,Equity Schemes - Thematic Fund,2026-12-21,33.349,10.78,7.22,7.89,42.96,30.68,1.46,43.71,23.51
+119783,SBI HEALTHCARE OPPORTUNITIES FUND - Direct Plan - Growth,SBI Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,689.8861,9.2,12.9,24.2,41.74,26.7,17.77,42.49,19.53
+153039,PGIM India Healthcare Fund - Direct Plan - Direct Growth,PGIM India Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,14.14,8.19,11.96,23.28,40.98,,16.85,41.73,
+152349,WhiteOak Capital Pharma and Healthcare Fund - Direct Plan - Growth Option,WhiteOak Capital Mutual Fund,False,Equity Schemes - Sectoral Fund,2026-12-21,19.929,8.0,11.3,23.19,39.41,,16.76,40.16,
+143783,Mirae Asset Healthcare Fund - Direct Plan - Growth,Mirae Asset Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,59.662,6.97,12.74,23.54,38.92,25.31,17.11,39.67,18.14
+153157,Bajaj Finserv Healthcare Fund - Direct Plan - Growth,Bajaj Finserv Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,13.559,7.96,10.03,24.08,37.7,,17.65,38.45,
+150930,ICICI Prudential Nifty Pharma Index Fund - Direct Plan - Growth,ICICI Prudential Mutual Fund,False,Other Scheme - Index Funds,2026-12-21,24.1548,9.94,15.44,26.13,37.37,24.06,19.7,38.12,16.89
+152939,TRUSTMF SMALL CAP FUND - Direct Plan - Growth,Trust Mutual Fund,False,Equity Scheme - Small Cap Fund,2026-12-21,14.58,5.58,3.85,12.07,35.38,,5.64,36.13,
+149329,Nippon India Taiwan Equity Fund - Direct Plan - Growth Option,Nippon India Mutual Fund,False,Equity Schemes - Thematic Fund,2026-12-21,24.3931,13.38,-36.11,-40.01,35.29,36.4,-46.44,36.04,29.23
+152564,Tata Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth Option,Tata Mutual Fund,False,Other Scheme - Index Funds,2026-12-21,17.2801,8.4,10.83,20.66,34.57,,14.23,35.32,
+153023,Motilal Oswal Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth,Motilal Oswal Mutual Fund,True,Other Scheme - Index Funds,2026-12-21,14.2021,8.38,10.76,20.54,34.29,,14.11,35.04,
+153138,Motilal Oswal Nifty Capital Market Index Fund - Direct Plan - Growth,Motilal Oswal Mutual Fund,True,Other Scheme - Index Funds,2026-12-21,14.7669,7.26,18.09,11.39,34.04,,4.96,34.79,
+152951,Tata Nifty Capital Markets Index Fund - Direct Plan - Growth Option,Tata Mutual Fund,False,Other Scheme - Index Funds,2026-12-21,16.9144,7.28,18.23,11.47,33.95,,5.04,34.7,
+153908,Groww Nifty Capital Markets ETF FOF - Direct Plan - Growth,Groww Mutual Fund,False,Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic),2026-12-21,13.2494,7.9,17.5,11.44,33.46,,5.01,34.21,
+142388,Edelweiss Recently Listed IPO Fund - Direct Plan - Growth,Edelweiss Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,38.7152,6.19,7.51,15.26,33.45,18.52,8.83,34.2,11.35
+152024,LIC MF Healthcare Fund - Direct Plan - Growth,LIC Mutual Fund,False,Equity Scheme - Sectoral/ Thematic,2026-12-21,42.3226,7.97,10.91,22.7,32.32,23.31,16.27,33.07,16.14
+152798,Aditya Birla Sun Life Nifty India Defence Index Fund - Direct Plan - GROWTH,Aditya Birla Sun Life Mutual Fund,False,Index Funds - Equity Funds,2026-12-21,14.2331,10.99,5.57,2.29,32.3,,-4.14,33.05,
