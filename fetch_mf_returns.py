@@ -118,7 +118,11 @@ def fetch_scheme_metrics(
     fund_house = meta.get("fund_house") or extract_amc(scheme_name)
 
     cat_low = category.lower()
-    is_banking_psu = "banking" in cat_low and "psu" in cat_low
+    name_low = scheme_name.lower()
+    is_banking_psu = (
+        ("banking" in cat_low and "psu" in cat_low)
+        or ("banking" in name_low and "psu" in name_low)
+    )
     if not is_banking_psu and any(
         bad in cat_low for bad in ("debt", "liquid", "overnight", "money market", "gilt", "arbitrage", "fmp")
     ):
