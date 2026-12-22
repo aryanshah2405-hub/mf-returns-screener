@@ -19,14 +19,15 @@ STALE_DAYS_LIMIT = 10  # Skip merged/wound-up funds with stale NAVs
 # Benchmark: UTI Nifty 50 Index Fund - Direct Plan - Growth
 BENCHMARK_SCHEME_CODE = 120716
 
-# Keyword filters for keeping Direct Growth funds and dropping non-equity/payout noise
+# Keyword filters for keeping Direct Growth funds and dropping non-target debt/payout noise
+# Note: "banking & psu", "banking and psu", and "debt" are removed so Banking & PSU Debt funds are kept
 EXCLUDE_KEYWORDS = (
     "idcw", "dividend", "bonus", "regular", "payout", "reinvest",
     "liquid", "overnight", "money market", "ultra short", "low duration",
     "short duration", "medium duration", "long duration", "dynamic bond",
-    "corporate bond", "credit risk", "gilt", "banking & psu", "banking and psu",
+    "corporate bond", "credit risk", "gilt",
     "floater", "floating rate", "fmp", "fixed maturity", "target maturity",
-    "arbitrage", "debt", "income plan", "g-sec", "sdl", "t-bill",
+    "arbitrage", "income plan", "g-sec", "sdl", "t-bill",
 )
 
 # Tag core AMCs so you can toggle them in the web screener or filter in Excel/Claude
@@ -59,7 +60,7 @@ def is_target_scheme(name: str) -> bool:
 
 def extract_amc(name: str) -> str:
     match = re.match(
-        r"^([A-Za-z0-9&.\-\s]+?)\s+(?:Mutual|Equity|Flexi|Mid|Small|Large|Multi|Focused|Index|Nifty|BSE|Sensex|Contra|Value|ELSS|Tax|Balanced|Aggressive|Dynamic|Sector|Thematic|Opportunities|Growth|Quant|Active|Bluechip|Emerging|Digital|Infra|Pharma|Healthcare|PSU|Defence|Defense|Momentum|Alpha)",
+        r"^([A-Za-z0-9&.\-\s]+?)\s+(?:Mutual|Equity|Flexi|Mid|Small|Large|Multi|Focused|Index|Nifty|BSE|Sensex|Contra|Value|ELSS|Tax|Balanced|Aggressive|Dynamic|Sector|Thematic|Opportunities|Growth|Quant|Active|Bluechip|Emerging|Digital|Infra|Pharma|Healthcare|PSU|Banking|Defence|Defense|Momentum|Alpha)",
         name,
         re.IGNORECASE,
     )
@@ -117,7 +118,10 @@ def fetch_scheme_metrics(
     fund_house = meta.get("fund_house") or extract_amc(scheme_name)
 
     cat_low = category.lower()
-    if any(bad in cat_low for bad in ("debt", "liquid", "overnight", "money market", "gilt", "arbitrage", "fmp")):
+    is_banking_psu = "banking" in cat_low and "psu" in cat_low
+    if not is_banking_psu and any(
+        bad in cat_low for bad in ("debt", "liquid", "overnight", "money market", "gilt", "arbitrage", "fmp")
+    ):
         return "skip", None
 
     history = parse_nav_data(payload.get("data", []))
@@ -226,7 +230,7 @@ def main() -> None:
             else None
         )
 
-    # Keep ALL active Direct Growth funds (positive, negative, and newer funds without 1Y data)
+    # Keep ALL active Direct Growth funds (positive, negative, newer funds, and Banking & PSU Debt)
     results.sort(
         key=lambda r: (
             r["return_1y"] if r["return_1y"] is not None else -9999,
@@ -262,7 +266,7 @@ def main() -> None:
     lines = [
         f"## Top 20 Direct Growth Mutual Funds (Updated {today.strftime('%Y-%m-%d')})",
         f"*Benchmark — Nifty 50 Index Direct Growth: **1Y: {bench_1y}% | 6M: {bench_6m}%***",
-        f"*Active funds saved: **{len(results)}** | Skipped (stale/non-equity): **{skipped}** | Failed after retry: **{len(failed)}***",
+        f"*Active funds saved: **{len(results)}** | Skipped (stale/non-target debt): **{skipped}** | Failed after retry: **{len(failed)}***",
         "",
         "| # | Scheme | Category | 1M % | 3M % | 6M % | 1Y % | 1Y vs Nifty |",
         "| :- | :- | :- | -: | -: | -: | -: | -: |",
