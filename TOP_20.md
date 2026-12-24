@@ -1,26 +1,26 @@
-## Top 20 Direct Growth Mutual Funds (Updated 2026-12-23)
-*Benchmark — Nifty 50 Index Direct Growth: **3Y CAGR: 7.04% | 1Y: -1.9% | 6M: 7.23%***
-*Active funds saved: **1292** | Skipped (stale/non-target debt): **2250** | Failed after retry: **0***
+## Top 20 Direct Growth Mutual Funds (Updated 2026-12-24)
+*Benchmark — Nifty 50 Index Direct Growth: **3Y CAGR: 7.12% | 1Y: -1.68% | 6M: 6.6%***
+*Active funds saved: **1297** | Skipped (stale/non-target debt): **2250** | Failed after retry: **0***
 
 | # | Scheme | Category | 1M % | 3M % | 6M % | 1Y % | 3Y CAGR % | 1Y vs Nifty | 3Y vs Nifty |
 | :- | :- | :- | -: | -: | -: | -: | -: | -: | -: |
-| 1 | Kotak Healthcare Fund - Direct Plan - Growth Option | Equity Scheme - Sectoral/ Thematic | 8.61 | 12.96 | 24.23 | **46.59** | 26.44 | +48.49 | +19.40 |
-| 2 | HDFC Pharma and Healthcare Fund - Direct Plan - Growth Option | Equity Scheme - Sectoral/ Thematic | 8.58 | 13.3 | 23.66 | **43.97** | 32.18 | +45.87 | +25.14 |
-| 3 | SBI HEALTHCARE OPPORTUNITIES FUND - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 9.67 | 14.38 | 23.95 | **41.63** | 26.89 | +43.53 | +19.85 |
-| 4 | Mirae Asset NYSE FANG + ETF Fund of Fund - Direct Plan - Growth | Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic) | 7.23 | -1.08 | 20.45 | **41.13** | 48.03 | +43.03 | +40.99 |
-| 5 | PGIM India Healthcare Fund - Direct Plan - Direct Growth | Equity Schemes - Thematic Fund | 8.19 | 12.58 | 23.17 | **40.14** | - | +42.04 | - |
-| 6 | HDFC Defence Fund - Direct Plan - Growth Option | Equity Schemes - Thematic Fund | 10.81 | 6.78 | 8.68 | **39.12** | 30.69 | +41.02 | +23.65 |
-| 7 | WhiteOak Capital Pharma and Healthcare Fund - Direct Plan - Growth Option | Equity Schemes - Sectoral Fund | 8.39 | 12.42 | 22.53 | **39.05** | - | +40.95 | - |
-| 8 | Mirae Asset Healthcare Fund - Direct Plan - Growth | Equity Schemes - Thematic Fund | 7.64 | 13.96 | 23.72 | **38.84** | 25.57 | +40.74 | +18.53 |
-| 9 | Bajaj Finserv Healthcare Fund - Direct Plan - Growth | Equity Schemes - Thematic Fund | 8.57 | 11.7 | 23.62 | **37.51** | - | +39.41 | - |
-| 10 | ICICI Prudential Nifty Pharma Index Fund - Direct Plan - Growth | Other Scheme - Index Funds | 10.75 | 16.78 | 25.92 | **37.32** | 24.36 | +39.22 | +17.32 |
-| 11 | Tata Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth Option | Other Scheme - Index Funds | 9.42 | 12.41 | 20.5 | **34.61** | - | +36.51 | - |
-| 12 | Motilal Oswal Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth | Other Scheme - Index Funds | 9.39 | 12.33 | 20.37 | **34.34** | - | +36.24 | - |
-| 13 | Edelweiss Recently Listed IPO Fund - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 5.8 | 6.27 | 15.07 | **33.1** | 18.38 | +35.00 | +11.34 |
-| 14 | TRUSTMF SMALL CAP FUND - Direct Plan - Growth | Equity Scheme - Small Cap Fund | 5.29 | 3.27 | 12.28 | **32.79** | - | +34.69 | - |
-| 15 | LIC MF Healthcare Fund - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 7.96 | 11.48 | 21.88 | **31.57** | 23.31 | +33.47 | +16.27 |
-| 16 | UTI - Healthcare Fund - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 6.41 | 9.01 | 17.29 | **31.5** | 24.15 | +33.40 | +17.11 |
-| 17 | ITI Pharma and Healthcare Fund - Direct Plan - Growth Option | Equity Scheme - Sectoral/ Thematic | 9.16 | 12.14 | 20.36 | **30.9** | 21.53 | +32.80 | +14.49 |
-| 18 | Bandhan BSE Healthcare Index Fund - Direct Plan - Growth | Other Scheme - Index Funds | 8.42 | 11.61 | 19.1 | **30.64** | - | +32.54 | - |
-| 19 | Aditya Birla Sun Life Pharma and Healthcare Fund - Direct Plan - GROWTH | Equity Scheme - Sectoral/ Thematic | 6.55 | 8.24 | 15.95 | **29.91** | 21.22 | +31.81 | +14.18 |
-| 20 | Groww Nifty Capital Markets ETF FOF - Direct Plan - Growth | Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic) | 6.58 | 15.86 | 11.03 | **29.71** | - | +31.61 | - |
+| 1 | Kotak Healthcare Fund - Direct Plan - Growth Option | Equity Scheme - Sectoral/ Thematic | 10.28 | 12.81 | 25.56 | **48.79** | 26.91 | +50.47 | +19.79 |
+| 2 | HDFC Pharma and Healthcare Fund - Direct Plan - Growth Option | Equity Scheme - Sectoral/ Thematic | 9.86 | 13.17 | 24.42 | **45.35** | 32.49 | +47.03 | +25.37 |
+| 3 | SBI HEALTHCARE OPPORTUNITIES FUND - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 10.3 | 14.13 | 24.41 | **42.84** | 27.16 | +44.52 | +20.04 |
+| 4 | PGIM India Healthcare Fund - Direct Plan - Direct Growth | Equity Schemes - Thematic Fund | 9.44 | 12.91 | 24.0 | **41.47** | - | +43.15 | - |
+| 5 | WhiteOak Capital Pharma and Healthcare Fund - Direct Plan - Growth Option | Equity Schemes - Sectoral Fund | 8.93 | 11.93 | 23.08 | **40.32** | - | +42.00 | - |
+| 6 | HDFC Defence Fund - Direct Plan - Growth Option | Equity Schemes - Thematic Fund | 13.58 | 7.84 | 11.49 | **40.12** | 31.16 | +41.80 | +24.04 |
+| 7 | Mirae Asset Healthcare Fund - Direct Plan - Growth | Equity Schemes - Thematic Fund | 8.41 | 13.5 | 24.18 | **39.82** | 25.76 | +41.50 | +18.64 |
+| 8 | ICICI Prudential Nifty Pharma Index Fund - Direct Plan - Growth | Other Scheme - Index Funds | 11.81 | 16.42 | 26.52 | **38.47** | 24.61 | +40.15 | +17.49 |
+| 9 | Bajaj Finserv Healthcare Fund - Direct Plan - Growth | Equity Schemes - Thematic Fund | 9.45 | 11.16 | 23.92 | **38.42** | - | +40.10 | - |
+| 10 | Mirae Asset NYSE FANG + ETF Fund of Fund - Direct Plan - Growth | Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic) | 9.79 | -0.7 | 21.77 | **37.52** | 47.37 | +39.20 | +40.25 |
+| 11 | Tata Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth Option | Other Scheme - Index Funds | 10.46 | 12.65 | 21.78 | **35.9** | - | +37.58 | - |
+| 12 | Motilal Oswal Nifty MidSmall Healthcare Index Fund - Direct Plan - Growth | Other Scheme - Index Funds | 10.44 | 12.58 | 21.67 | **35.62** | - | +37.30 | - |
+| 13 | Edelweiss Recently Listed IPO Fund - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 7.06 | 6.87 | 15.85 | **34.25** | 18.71 | +35.93 | +11.59 |
+| 14 | TRUSTMF SMALL CAP FUND - Direct Plan - Growth | Equity Scheme - Small Cap Fund | 6.6 | 3.67 | 13.35 | **34.16** | - | +35.84 | - |
+| 15 | UTI - Healthcare Fund - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 7.56 | 9.03 | 17.53 | **32.8** | 24.44 | +34.48 | +17.32 |
+| 16 | ITI Pharma and Healthcare Fund - Direct Plan - Growth Option | Equity Scheme - Sectoral/ Thematic | 10.15 | 12.08 | 21.13 | **32.33** | 21.84 | +34.01 | +14.72 |
+| 17 | LIC MF Healthcare Fund - Direct Plan - Growth | Equity Scheme - Sectoral/ Thematic | 8.68 | 11.26 | 22.28 | **32.31** | 23.54 | +33.99 | +16.42 |
+| 18 | Bandhan BSE Healthcare Index Fund - Direct Plan - Growth | Other Scheme - Index Funds | 9.4 | 11.49 | 19.8 | **31.87** | - | +33.55 | - |
+| 19 | Aditya Birla Sun Life Pharma and Healthcare Fund - Direct Plan - GROWTH | Equity Scheme - Sectoral/ Thematic | 7.76 | 8.49 | 16.54 | **30.98** | 21.53 | +32.66 | +14.41 |
+| 20 | Samco Small Cap Fund - Direct Plan - Growth | Equity Schemes - Small Cap Fund | 5.88 | 1.0 | 22.57 | **30.75** | - | +32.43 | - |
