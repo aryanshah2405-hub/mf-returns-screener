@@ -1,4 +1,4 @@
-## Top 20 Direct Growth Mutual Funds (Updated 2026-12-30)
+## Top 20 Direct Growth Mutual Funds (Updated 2026-12-31)
 *Benchmark — Nifty 50 Index Direct Growth: **3Y CAGR: 6.78% | 1Y: -2.5% | 6M: 5.43%***
 *Active funds saved: **1297** | Skipped (stale/non-target debt): **2250** | Failed after retry: **0***
 
